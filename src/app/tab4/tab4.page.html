@@ -1,0 +1,137 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="px-4 bg-app-bg text-app-text">
+    <div class="flex items-center justify-between py-2">
+      <div>
+        <h1 class="font-display text-xl font-bold text-app-text">Multimedia y Registro</h1>
+        <p class="text-app-muted text-xs font-semibold">Sonidos de la naturaleza y registro de campo</p>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="px-6 py-4 space-y-6">
+    <!-- Audioguías Section -->
+    <div>
+      <h2 class="font-display text-lg font-bold text-app-text mb-3">Audioguías de la Naturaleza</h2>
+      <div class="space-y-3">
+        <div
+          *ngFor="let track of tracks"
+          (click)="playTrack(track)"
+          class="card-base flex items-center justify-between cursor-pointer active:scale-[0.99] hover:border-primary transition-all shadow-sm"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+              <ion-icon name="musical-note" class="text-primary text-xl"></ion-icon>
+            </div>
+            <span class="text-sm font-semibold text-app-text">{{ track.name }}</span>
+          </div>
+          <ion-icon
+            *ngIf="isPlaying && currentTrackName === track.name"
+            name="volume-high"
+            class="text-primary text-xl animate-pulse"
+          ></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Player Card -->
+    <div *ngIf="currentTrackName" class="card-base bg-app-card border border-primary/20 shadow-lg p-5">
+      <div class="mb-4">
+        <span class="text-primary text-[10px] font-bold uppercase tracking-widest">Reproduciendo</span>
+        <h3 class="font-display text-lg font-bold text-app-text mt-0.5">{{ currentTrackName }}</h3>
+      </div>
+
+      <div class="space-y-4">
+        <ion-range
+          min="0"
+          [max]="duration"
+          [(ngModel)]="progress"
+          (ionChange)="seek($event)"
+          class="--bar-background: var(--app-border); --bar-background-active: #2DD4BF; --knob-background: #2DD4BF; p-0"
+        ></ion-range>
+
+        <div class="flex justify-center items-center gap-6">
+          <button
+            type="button"
+            (click)="playTrack({name: currentTrackName, url: audio.src})"
+            [disabled]="isPlaying"
+            class="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-transform"
+          >
+            <ion-icon name="play" class="text-xl"></ion-icon>
+          </button>
+
+          <button
+            type="button"
+            (click)="pauseTrack()"
+            [disabled]="!isPlaying"
+            class="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-transform"
+          >
+            <ion-icon name="pause" class="text-xl"></ion-icon>
+          </button>
+
+          <button
+            type="button"
+            (click)="stopTrack()"
+            class="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 active:scale-95 transition-transform"
+          >
+            <ion-icon name="square" class="text-base"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registro de Campo Section -->
+    <div>
+      <h2 class="font-display text-lg font-bold text-app-text mb-3">Registro de Campo</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          (click)="takePhoto()"
+          class="btn-primary flex items-center justify-center gap-2 py-4 shadow-sm"
+        >
+          <ion-icon name="camera" class="text-lg"></ion-icon>
+          <span class="text-sm font-bold">Fotografiar</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="scanQR()"
+          class="btn-outline flex items-center justify-center gap-2 py-4 shadow-sm"
+        >
+          <ion-icon name="qr-code" class="text-lg"></ion-icon>
+          <span class="text-sm font-bold">Escanear QR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Photo Result Card -->
+    <div *ngIf="capturedPhoto" class="card-base overflow-hidden p-0 shadow-md">
+      <img [src]="capturedPhoto" alt="Foto capturada" class="w-full h-72 object-cover bg-app-card" />
+      <div class="p-4 flex items-start justify-between gap-4">
+        <div>
+          <p class="text-sm text-app-text font-bold">Avistamiento Guardado</p>
+          <p class="text-xs text-app-muted mt-1 font-medium">Foto registrada en tu bitácora de campo.</p>
+        </div>
+        <button
+          type="button"
+          (click)="clearPhoto()"
+          class="btn-outline px-4 py-2 text-xs font-semibold rounded-full"
+        >
+          Borrar foto
+        </button>
+      </div>
+    </div>
+
+    <!-- QR Result Card -->
+    <div *ngIf="qrResult" class="card-base bg-green-500/10 border border-green-500/30 p-4 flex items-start gap-3">
+      <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+        <ion-icon name="checkmark-circle" class="text-green-400 text-lg"></ion-icon>
+      </div>
+      <div>
+        <p class="text-xs text-green-400 font-bold uppercase tracking-wider">Resultado Escaneo QR</p>
+        <p class="text-sm text-app-text font-bold mt-0.5">{{ qrResult }}</p>
+      </div>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,138 @@
+<ion-content [fullscreen]="true">
+  <div class="min-h-screen bg-app-bg flex flex-col px-8 pt-12 pb-12 transition-colors duration-300">
+    <!-- Header & Logo -->
+    <div class="flex flex-col items-center mb-8">
+      <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-4 border border-primary/20 shadow-xl shadow-primary/5">
+        <ion-icon name="person-add-outline" class="text-primary text-3xl"></ion-icon>
+      </div>
+      <h1 class="font-display text-2xl font-bold text-app-text mb-1 text-center">Crear Cuenta</h1>
+      <p class="text-app-muted text-center text-xs px-4">
+        Únete a la comunidad de aventureros ecológicos
+      </p>
+    </div>
+
+    <!-- Register Form -->
+    <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="space-y-4">
+      <!-- Nombre -->
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-app-slate uppercase tracking-wider ml-1">
+          Nombre Completo
+        </label>
+        <div class="relative group">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <ion-icon name="person-outline" class="text-app-muted group-focus-within:text-primary transition-colors"></ion-icon>
+          </div>
+          <input
+            type="text"
+            formControlName="nombre"
+            placeholder="Tu nombre"
+            class="w-full bg-app-card border border-app-border rounded-2xl py-3.5 pl-12 pr-4 text-app-text placeholder:text-app-slate focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all shadow-sm"
+          />
+        </div>
+        <p class="text-xs text-red-400 ml-1" *ngIf="registerForm.get('nombre')?.invalid && registerForm.get('nombre')?.touched">
+          El nombre debe tener al menos 3 caracteres.
+        </p>
+      </div>
+
+      <!-- Email -->
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-app-slate uppercase tracking-wider ml-1">
+          Email
+        </label>
+        <div class="relative group">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <ion-icon name="mail-outline" class="text-app-muted group-focus-within:text-primary transition-colors"></ion-icon>
+          </div>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="nombre@ejemplo.com"
+            class="w-full bg-app-card border border-app-border rounded-2xl py-3.5 pl-12 pr-4 text-app-text placeholder:text-app-slate focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all shadow-sm"
+          />
+        </div>
+        <p class="text-xs text-red-400 ml-1" *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+          Por favor ingresa un correo electrónico válido.
+        </p>
+      </div>
+
+      <!-- Contraseña -->
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-app-slate uppercase tracking-wider ml-1">
+          Contraseña
+        </label>
+        <div class="relative group">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <ion-icon name="lock-closed-outline" class="text-app-muted group-focus-within:text-primary transition-colors"></ion-icon>
+          </div>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Mínimo 6 caracteres"
+            class="w-full bg-app-card border border-app-border rounded-2xl py-3.5 pl-12 pr-12 text-app-text placeholder:text-app-slate focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all shadow-sm"
+          />
+          <button
+            type="button"
+            (click)="showPassword = !showPassword"
+            class="absolute inset-y-0 right-0 pr-4 flex items-center text-app-muted hover:text-primary transition-colors bg-transparent border-0 p-0 outline-none"
+          >
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+        <p class="text-xs text-red-400 ml-1" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+          La contraseña debe tener al menos 6 caracteres.
+        </p>
+      </div>
+
+      <!-- Confirmar -->
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-app-slate uppercase tracking-wider ml-1">
+          Confirmar Contraseña
+        </label>
+        <div class="relative group">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <ion-icon name="shield-checkmark-outline" class="text-app-muted group-focus-within:text-primary transition-colors"></ion-icon>
+          </div>
+          <input
+            [type]="showConfirm ? 'text' : 'password'"
+            formControlName="confirmar"
+            placeholder="Repite la contraseña"
+            class="w-full bg-app-card border border-app-border rounded-2xl py-3.5 pl-12 pr-12 text-app-text placeholder:text-app-slate focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all shadow-sm"
+          />
+          <button
+            type="button"
+            (click)="showConfirm = !showConfirm"
+            class="absolute inset-y-0 right-0 pr-4 flex items-center text-app-muted hover:text-primary transition-colors bg-transparent border-0 p-0 outline-none"
+          >
+            <ion-icon [name]="showConfirm ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+        <p class="text-xs text-red-400 ml-1" *ngIf="registerForm.hasError('mismatch') && registerForm.get('confirmar')?.touched">
+          Las contraseñas no coinciden.
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-primary text-dark-bg font-bold py-3.5 rounded-2xl shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all active:scale-[0.98] mt-4"
+      >
+        Crear Mi Cuenta
+      </button>
+    </form>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-4 my-6">
+      <div class="flex-1 h-px bg-app-border"></div>
+      <span class="text-xs text-app-slate font-medium">¿Ya tienes una cuenta?</span>
+      <div class="flex-1 h-px bg-app-border"></div>
+    </div>
+
+    <button
+      type="button"
+      (click)="goToLogin()"
+      class="w-full border-2 border-app-border text-app-text font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 hover:border-primary hover:text-primary transition-all active:scale-[0.98] bg-transparent shadow-sm"
+    >
+      <ion-icon name="log-in-outline" class="text-lg"></ion-icon>
+      Iniciar Sesión
+    </button>
+  </div>
+</ion-content>

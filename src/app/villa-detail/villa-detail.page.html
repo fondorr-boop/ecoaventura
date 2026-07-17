@@ -1,0 +1,163 @@
+<ion-content>
+  <div class="min-h-screen bg-app-bg transition-colors duration-300">
+    <!-- Header with Image -->
+    <div class="relative h-64">
+      <img
+        [src]="villa.image"
+        [alt]="villa.name"
+        class="w-full h-full object-cover shadow-inner"
+      />
+      <div class="absolute top-4 left-4">
+        <button
+          (click)="goBack()"
+          class="w-10 h-10 rounded-full bg-app-bg/60 backdrop-blur-md flex items-center justify-center text-app-text shadow-lg border-0 outline-none"
+        >
+          <ion-icon name="arrow-back" class="text-xl"></ion-icon>
+        </button>
+      </div>
+      <div class="absolute bottom-4 left-4 right-4">
+        <div class="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full w-fit shadow-lg">
+          <ion-icon name="star" class="text-yellow-400"></ion-icon>
+          <span class="text-white font-bold text-sm">{{ villa.rating }}</span>
+          <span class="text-white/80 text-xs font-medium">({{ villa.reviews }} reseñas)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 -mt-6 relative pb-40">
+      <!-- Title -->
+      <h1 class="font-display text-2xl font-bold text-app-text mb-2 drop-shadow-sm">
+        {{ villa.name }}
+      </h1>
+
+      <!-- Location -->
+      <div class="flex items-center gap-1 mb-6">
+        <ion-icon name="location-outline" class="text-primary text-sm"></ion-icon>
+        <span class="text-primary text-sm font-semibold tracking-wide uppercase">{{ villa.location }}</span>
+      </div>
+
+      <!-- Description -->
+      <p class="text-app-muted text-sm leading-relaxed mb-8 font-medium">
+        {{ villa.description }}
+      </p>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-3 gap-3 mb-8">
+        <div class="bg-app-card border border-app-border rounded-2xl p-4 text-center shadow-sm">
+          <ion-icon name="bed-outline" class="text-primary text-2xl mb-2"></ion-icon>
+          <p class="font-display text-xl font-bold text-app-text">{{ villa.bedrooms }}</p>
+          <p class="text-app-muted text-[10px] font-bold uppercase tracking-widest">Habitaciones</p>
+        </div>
+        <div class="bg-app-card border border-app-border rounded-2xl p-4 text-center shadow-sm">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#2DD4BF"
+            stroke-width="2"
+            class="mx-auto mb-2"
+          >
+            <path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+            <line x1="12" y1="4" x2="12" y2="20" />
+          </svg>
+          <p class="font-display text-xl font-bold text-app-text">{{ villa.bathrooms }}</p>
+          <p class="text-app-muted text-[10px] font-bold uppercase tracking-widest">Baños</p>
+        </div>
+        <div class="bg-app-card border border-app-border rounded-2xl p-4 text-center shadow-sm">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#2DD4BF"
+            stroke-width="2"
+            class="mx-auto mb-2"
+          >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <p class="font-display text-lg font-bold text-app-text">Hasta {{ villa.guests }}</p>
+          <p class="text-app-muted text-[10px] font-bold uppercase tracking-widest">Huéspedes</p>
+        </div>
+      </div>
+
+      <!-- Amenities -->
+      <h2 class="font-display text-lg font-bold text-app-text mb-4">
+        Comodidades
+      </h2>
+      <div class="grid grid-cols-2 gap-3 mb-8">
+        <div class="flex items-center gap-3 bg-app-card border border-app-border rounded-xl p-3 shadow-sm">
+          <ion-icon name="wifi" class="text-primary text-xl"></ion-icon>
+          <span class="text-sm text-app-muted font-medium">WiFi Gratuito</span>
+        </div>
+        <div class="flex items-center gap-3 bg-app-card border border-app-border rounded-xl p-3 shadow-sm">
+          <ion-icon name="car-sport-outline" class="text-primary text-xl"></ion-icon>
+          <span class="text-sm text-app-muted font-medium">Estacionamiento</span>
+        </div>
+        <div class="flex items-center gap-3 bg-app-card border border-app-border rounded-xl p-3 shadow-sm" *ngIf="villa.amenities.includes('pool')">
+          <ion-icon name="water-outline" class="text-primary text-xl"></ion-icon>
+          <span class="text-sm text-app-muted font-medium">Piscina Privada</span>
+        </div>
+        <div class="flex items-center gap-3 bg-app-card border border-app-border rounded-xl p-3 shadow-sm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2">
+            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+          </svg>
+          <span class="text-sm text-app-muted font-medium">Aire Acondicionado</span>
+        </div>
+      </div>
+
+      <!-- Nights Selector -->
+      <div class="bg-app-card border border-app-border rounded-xl p-4 mb-8 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-app-text font-bold">Noches</span>
+          <div class="flex items-center gap-4">
+            <button
+              (click)="decreaseNights()"
+              class="w-8 h-8 rounded-full bg-app-border flex items-center justify-center text-app-text active:scale-95 transition-transform border-0 outline-none"
+            >
+              <ion-icon name="remove"></ion-icon>
+            </button>
+            <span class="font-display text-xl font-bold text-app-text w-8 text-center">
+              {{ nights }}
+            </span>
+            <button
+              (click)="increaseNights()"
+              class="w-8 h-8 rounded-full bg-app-border flex items-center justify-center text-app-text active:scale-95 transition-transform border-0 outline-none"
+            >
+              <ion-icon name="add"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Booking Bar -->
+    <div class="fixed bottom-0 left-0 right-0 bg-app-bg border-t border-app-border px-6 py-4 transition-colors duration-300 shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)] z-10">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-app-muted text-xs mb-1 font-bold uppercase tracking-widest">Precio por noche</p>
+          <p class="font-display text-2xl font-bold text-primary">
+            ${{ pricePerNight }} USD
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-app-muted text-xs mb-1 font-bold uppercase tracking-widest">
+            Total ({{ nights }} noche{{ nights > 1 ? 's' : '' }})
+          </p>
+          <p class="font-display text-xl font-bold text-app-text">
+            ${{ total }} USD
+          </p>
+        </div>
+      </div>
+      <button
+        (click)="reserve()"
+        class="w-full bg-primary text-dark-bg font-bold py-4 rounded-xl hover:bg-primary-dark transition-all active:scale-[0.98] shadow-lg shadow-primary/20 border-0 outline-none"
+      >
+        Reservar Ahora
+      </button>
+    </div>
+  </div>
+</ion-content>

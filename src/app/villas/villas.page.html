@@ -1,0 +1,133 @@
+<ion-content>
+  <div class="min-h-screen bg-app-bg pb-8 transition-colors duration-300">
+    <!-- Header -->
+    <div class="px-6 pt-12 pb-4">
+      <div class="flex items-center gap-4 mb-4">
+        <button
+          (click)="goBack()"
+          class="w-10 h-10 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-text active:scale-95 transition-all shadow-sm"
+        >
+          <ion-icon name="arrow-back" class="text-xl"></ion-icon>
+        </button>
+        <div>
+          <h1 class="font-display text-xl font-bold text-app-text">
+            Catálogo de Villas
+          </h1>
+          <p class="text-app-muted text-sm font-semibold">Hospedajes premium de montaña</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        <button
+          *ngFor="let filter of filters"
+          (click)="activeFilter = filter"
+          [class]="activeFilter === filter ? 'bg-primary text-dark-bg shadow-lg shadow-primary/20' : 'bg-app-card border border-app-border text-app-text'"
+          class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all border-0 outline-none"
+        >
+          {{ filter }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Villas List -->
+    <div class="px-6 space-y-4">
+      <div
+        *ngFor="let villa of filteredVillas"
+        (click)="viewVilla(villa.id)"
+        class="card-base overflow-hidden cursor-pointer active:scale-[0.98] transition-all shadow-md hover:shadow-lg"
+      >
+        <div class="relative mb-4 bg-app-card overflow-hidden rounded-xl">
+          <img
+            [src]="villa.image"
+            [alt]="villa.name"
+            class="w-full h-56 md:h-64 object-contain rounded-xl shadow-inner bg-app-card"
+          />
+          <span
+            *ngIf="villa.tag"
+            [class]="villa.tag === 'Más Vendido' ? 'bg-primary text-dark-bg' : (villa.tag === 'Premium' ? 'bg-purple-500 text-white' : 'bg-green-500 text-white')"
+            class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-lg"
+          >
+            {{ villa.tag }}
+          </span>
+          <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg">
+            <ion-icon name="star" class="text-yellow-400 text-sm"></ion-icon>
+            <span class="text-white font-bold text-sm">{{ villa.rating }}</span>
+          </div>
+        </div>
+
+        <h3 class="font-semibold text-app-text text-lg mb-1">{{ villa.name }}</h3>
+
+        <p class="text-app-muted text-sm mb-3 font-medium">{{ villa.location }}</p>
+
+        <div class="flex items-center gap-4 mb-3 text-xs text-app-text">
+          <div class="flex items-center gap-1">
+            <ion-icon name="bed-outline" class="text-primary"></ion-icon>
+            <span class="font-medium">{{ villa.bedrooms }} hab.</span>
+          </div>
+          <div class="w-px h-4 bg-app-border"></div>
+          <div class="flex items-center gap-1">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="text-primary"
+            >
+              <path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+              <line x1="12" y1="4" x2="12" y2="20" />
+            </svg>
+            <span class="font-medium">{{ villa.bathrooms }} baños</span>
+          </div>
+          <div class="w-px h-4 bg-app-border"></div>
+          <div class="flex items-center gap-1">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="text-primary"
+            >
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span class="font-medium">Hasta {{ villa.guests }} huéspedes</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 mb-4">
+          <span *ngIf="villa.amenities.includes('wifi')" class="px-2 py-1 bg-app-bg border border-app-border rounded-md text-[10px] text-app-text font-bold uppercase flex items-center gap-1">
+            <ion-icon name="wifi" class="text-primary text-xs"></ion-icon>
+            WiFi
+          </span>
+          <span *ngIf="villa.amenities.includes('parking')" class="px-2 py-1 bg-app-bg border border-app-border rounded-md text-[10px] text-app-text font-bold uppercase flex items-center gap-1">
+            <ion-icon name="car-sport-outline" class="text-primary text-xs"></ion-icon>
+            Parking
+          </span>
+          <span *ngIf="villa.amenities.includes('pool')" class="px-2 py-1 bg-app-bg border border-app-border rounded-md text-[10px] text-app-text font-bold uppercase flex items-center gap-1">
+            <ion-icon name="water-outline" class="text-primary text-xs"></ion-icon>
+            Piscina
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-app-border pt-4">
+          <div>
+            <span class="font-display text-xl font-bold text-primary">
+              ${{ villa.price }} USD
+            </span>
+            <span class="text-app-muted text-sm font-medium"> / noche</span>
+          </div>
+          <button class="bg-primary text-dark-bg px-4 py-2 rounded-xl text-sm font-bold hover:bg-primary-dark transition-all active:scale-95 shadow-md shadow-primary/10 border-0 outline-none">
+            Ver Villa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

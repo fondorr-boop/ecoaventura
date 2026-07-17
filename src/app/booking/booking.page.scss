@@ -1,0 +1,30 @@
+.booking-datetime {
+  color: #0f172a !important;
+  --background: #ffffff !important;
+  --color: #0f172a !important;
+  --ion-text-color: #0f172a !important;
+  --ion-text-color-step-700: rgba(15, 23, 42, 0.95) !important;
+  --ion-text-color-step-600: rgba(15, 23, 42, 0.85) !important;
+  --ion-text-color-step-500: rgba(15, 23, 42, 0.75) !important;
+  --ion-color-step-300: rgba(15, 23, 42, 0.72) !important;
+  --ion-color-step-200: rgba(15, 23, 42, 0.55) !important;
+  --ion-color-step-650: rgba(15, 23, 42, 0.95) !important;
+  --ion-background-color-step-100: #ffffff !important;
+  --ion-background-color-step-200: #f8fafc !important;
+  --ion-color-base: #2dd4bf !important;
+  --ion-color-base-rgb: 45, 212, 191 !important;
+  --ion-color-contrast: #0b1120 !important;
+  --button-background: transparent !important;
+  --button-text-color: #0f172a !important;
+  --button-hover-background: rgba(45, 212, 191, 0.08) !important;
+}
+
+ion-datetime.booking-datetime::part(date-text),
+ion-datetime.booking-datetime::part(calendar-day),
+ion-datetime.booking-datetime::part(datetime-day) {
+  color: #0f172a !important;
+}
+
+ion-datetime.booking-datetime {
+  --background: #ffffff !important;
+}

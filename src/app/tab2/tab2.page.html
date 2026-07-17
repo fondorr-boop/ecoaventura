@@ -1,17 +1,77 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 2
-    </ion-title>
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="px-4 bg-app-bg text-app-text">
+    <div class="flex items-center justify-between py-2">
+      <div>
+        <h1 class="font-display text-xl font-bold text-app-text">Checklist de Equipaje</h1>
+        <p class="text-app-muted text-xs font-semibold">Prepara tus maletas para el sendero</p>
+      </div>
+      <button
+        (click)="toggleReorder()"
+        class="w-10 h-10 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-text active:scale-95 transition-all shadow-sm"
+      >
+        <ion-icon [name]="reorderEnabled ? 'close' : 'reorder-four'" class="text-xl"></ion-icon>
+      </button>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 2</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="loadItems($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <app-explore-container name="Tab 2 page"></app-explore-container>
+  <div class="px-6 py-4 space-y-4">
+    <!-- Input Box -->
+    <div class="card-base flex items-center gap-3 shadow-sm border border-app-border bg-app-card">
+      <input
+        [(ngModel)]="newItemName"
+        placeholder="Agrega agua, botas, linterna..."
+        class="flex-1 bg-transparent text-app-text placeholder:text-app-slate text-sm focus:outline-none"
+        (keyup.enter)="addItem()"
+      />
+      <button
+        (click)="addItem()"
+        class="bg-primary text-dark-bg px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-dark transition-all active:scale-95"
+      >
+        Agregar
+      </button>
+    </div>
+
+    <!-- Items List -->
+    <ion-list class="bg-transparent p-0">
+      <ion-reorder-group [disabled]="!reorderEnabled" (ionItemReorder)="handleReorder($any($event))">
+        
+        <ion-item-sliding *ngFor="let item of items" class="bg-transparent border-0 mb-3 overflow-hidden rounded-2xl">
+          <ion-item (click)="editItem(item)" detail="false" lines="none" class="px-0 rounded-2xl border border-app-border bg-app-card">
+            <div class="flex items-center w-full py-1">
+              <ion-checkbox
+                slot="start"
+                [checked]="item.packed"
+                (click)="$event.stopPropagation(); togglePacked(item)"
+                class="mr-4"
+              ></ion-checkbox>
+              <ion-label
+                [style.text-decoration]="item.packed ? 'line-through' : 'none'"
+                [style.color]="item.packed ? 'var(--app-muted)' : 'var(--app-text)'"
+                class="font-medium text-sm flex-1"
+              >
+                {{ item.name }}
+              </ion-label>
+              <ion-reorder slot="end" class="text-app-slate"></ion-reorder>
+            </div>
+          </ion-item>
+    
+          <ion-item-options side="end" class="bg-transparent">
+            <ion-item-option (click)="editItem(item)" class="bg-primary text-dark-bg font-bold rounded-l-xl px-4 flex items-center justify-center">
+              <ion-icon slot="icon-only" name="pencil"></ion-icon>
+            </ion-item-option>
+            <ion-item-option (click)="deleteItem(item)" class="bg-red-500 text-white font-bold rounded-r-xl px-4 flex items-center justify-center">
+              <ion-icon slot="icon-only" name="trash"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+        
+      </ion-reorder-group>
+    </ion-list>
+  </div>
 </ion-content>

@@ -1,0 +1,99 @@
+<ion-content>
+  <div class="min-h-screen bg-app-bg pb-32 transition-colors duration-300">
+    <!-- Header with Image -->
+    <div class="relative h-48">
+      <img
+        [src]="excursion.image"
+        [alt]="excursion.title"
+        class="w-full h-full object-cover"
+      />
+      <div class="absolute top-4 left-4">
+        <button
+          (click)="goBack()"
+          class="w-10 h-10 rounded-full bg-app-bg/60 backdrop-blur-md flex items-center justify-center text-app-text shadow-lg border-0 outline-none"
+        >
+          <ion-icon name="arrow-back" class="text-xl"></ion-icon>
+        </button>
+      </div>
+      <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg">
+          <ion-icon name="star" class="text-yellow-400"></ion-icon>
+          <span class="text-white font-bold text-sm">{{ excursion.rating }}</span>
+          <span class="text-white/80 text-xs font-semibold">({{ excursion.reviews }})</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 pt-6">
+      <!-- Title -->
+      <h1 class="font-display text-2xl font-bold text-app-text mb-2">
+        {{ excursion.title }}
+      </h1>
+
+      <!-- Location -->
+      <div class="flex items-center gap-1 mb-4">
+        <ion-icon name="location-outline" class="text-primary text-sm"></ion-icon>
+        <span class="text-primary text-sm font-semibold tracking-wide uppercase">{{ excursion.location }}</span>
+      </div>
+
+      <!-- Description -->
+      <p class="text-app-muted text-sm leading-relaxed mb-8 font-medium">
+        {{ excursion.description }}
+      </p>
+
+      <!-- Features Grid -->
+      <div class="grid grid-cols-2 gap-3 mb-8">
+        <div *ngFor="let feature of features" class="card-base shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <ion-icon [name]="feature.icon" class="text-primary text-lg"></ion-icon>
+            </div>
+            <div>
+              <p class="text-app-muted text-[10px] font-bold uppercase tracking-wider mb-0.5">{{ feature.label }}</p>
+              <p [class]="feature.valueClass || 'text-app-text'" class="font-semibold text-sm">
+                {{ feature.value }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Description -->
+      <h2 class="font-display text-lg font-bold text-app-text mb-3">
+        Descripción de la Actividad
+      </h2>
+      <p class="text-app-muted text-sm leading-relaxed mb-6 font-medium">
+        {{ excursion.fullDescription }}
+      </p>
+
+      <!-- Includes -->
+      <h2 class="font-display text-lg font-bold text-app-text mb-3">
+        Incluye
+      </h2>
+      <ul class="space-y-3 mb-8 p-0">
+        <li *ngFor="let item of includesList" class="flex items-start gap-3 text-sm text-app-text font-medium list-none">
+          <div class="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+            <div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+          </div>
+          <span>{{ item }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="fixed bottom-0 left-0 right-0 bg-app-bg border-t border-app-border p-4 transition-colors duration-300 shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)] z-10">
+      <div class="flex items-center justify-between mb-3 px-2">
+        <div>
+          <p class="text-app-muted text-xs font-bold uppercase tracking-widest">Precio por persona</p>
+          <p class="font-display text-2xl font-bold text-primary">${{ excursion.price }} USD</p>
+        </div>
+      </div>
+      <button
+        (click)="reserve()"
+        class="btn-primary w-full shadow-lg shadow-primary/20 border-0 outline-none"
+      >
+        Reservar Ahora
+      </button>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,75 @@
+<ion-content>
+  <div class="min-h-screen bg-app-bg px-6 py-12 flex flex-col transition-colors duration-300" *ngIf="receipt">
+    <!-- Success Icon -->
+    <div class="flex justify-center mb-8 mt-12">
+      <div class="w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center shadow-xl shadow-primary/10 animate-bounce">
+        <ion-icon name="checkmark-circle-outline" class="text-primary text-6xl"></ion-icon>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <h1 class="font-display text-3xl font-bold text-center text-app-text mb-3">
+      ¡Reserva Confirmada!
+    </h1>
+    <p class="text-app-muted text-center text-sm leading-relaxed mb-10 max-w-xs mx-auto font-medium">
+      Tu reserva ha sido procesada exitosamente. Recibirás un correo de
+      confirmación con todos los detalles.
+    </p>
+
+    <!-- Reservation Card -->
+    <div class="bg-app-card border border-app-border rounded-3xl p-8 mb-12 shadow-xl shadow-black/5 transition-all">
+      <!-- Code -->
+      <div class="text-center pb-6 border-b border-app-border mb-6">
+        <p class="text-app-muted text-xs font-bold uppercase tracking-widest mb-2">Código de Reserva</p>
+        <p class="font-mono text-3xl font-extrabold text-primary tracking-tighter">
+          {{ receipt.code }}
+        </p>
+      </div>
+
+      <!-- Details -->
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <span class="text-app-muted text-sm font-medium">
+            {{ receipt.type === 'villa' ? 'Hospedaje' : 'Actividad' }}
+          </span>
+          <span class="text-app-text font-bold text-sm">
+            {{ receipt.name }}
+          </span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-app-muted text-sm font-medium">Fecha</span>
+          <span class="text-app-text font-bold text-sm">{{ receipt.date }}</span>
+        </div>
+        <div class="flex justify-between items-center" *ngIf="receipt.type === 'excursion'">
+          <span class="text-app-muted text-sm font-medium">Personas</span>
+          <span class="text-app-text font-bold text-sm">{{ receipt.guests }} personas</span>
+        </div>
+        <div class="flex justify-between items-center" *ngIf="receipt.type === 'villa'">
+          <span class="text-app-muted text-sm font-medium">Noches</span>
+          <span class="text-app-text font-bold text-sm">{{ receipt.quantity }} noches</span>
+        </div>
+        <div class="flex justify-between items-center pt-5 border-t border-app-border">
+          <span class="text-app-text font-extrabold">Total pagado</span>
+          <span class="text-primary font-black text-2xl">${{ receipt.total }} USD</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="space-y-4 mt-auto">
+      <button
+        (click)="goToMenu()"
+        class="w-full bg-primary text-dark-bg font-bold py-4 rounded-2xl hover:bg-primary-dark transition-all active:scale-[0.98] shadow-lg shadow-primary/20 border-0 outline-none"
+      >
+        Reservar Otra Actividad
+      </button>
+      <button
+        (click)="goToMenu()"
+        class="w-full border-2 border-app-border text-app-text font-bold py-4 rounded-2xl flex items-center justify-center gap-2 hover:border-primary hover:text-primary transition-all active:scale-[0.98] bg-transparent shadow-sm outline-none"
+      >
+        <ion-icon name="home-outline" class="text-lg"></ion-icon>
+        Ir al Menú Principal
+      </button>
+    </div>
+  </div>
+</ion-content>

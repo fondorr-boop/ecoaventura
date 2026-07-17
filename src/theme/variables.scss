@@ -1,2 +1,67 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+:root {
+  --ion-color-primary: #2DD4BF;
+  --ion-color-primary-rgb: 45, 212, 191;
+  --ion-color-primary-contrast: #0B1120;
+  --ion-color-primary-shade: #14B8A6;
+  --ion-color-primary-tint: #5EEAD4;
+
+  --ion-font-family: 'Inter', system-ui, sans-serif;
+
+  /* Default Light Mode Variables */
+  --app-bg: #F8FAFC;
+  --app-card: #FFFFFF;
+  --app-border: #E2E8F0;
+  --app-text: #0F172A;
+  --app-muted: #64748B;
+  --app-slate: #94A3B8;
+
+  --ion-background-color: var(--app-bg);
+  --ion-text-color: var(--app-text);
+  --ion-toolbar-background: var(--app-bg);
+  --ion-item-background: var(--app-card);
+  --ion-card-background: var(--app-card);
+}
+
+/* Dark Mode Overrides */
+.dark-theme {
+  --app-bg: #0B1120;
+  --app-card: #111827;
+  --app-border: #1E293B;
+  --app-text: #F8FAFC;
+  --app-muted: #94A3B8;
+  --app-slate: #64748B;
+
+  --ion-background-color: var(--app-bg);
+  --ion-text-color: var(--app-text);
+  --ion-toolbar-background: var(--app-bg);
+  --ion-item-background: var(--app-card);
+  --ion-card-background: var(--app-card);
+}
+
+body {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Ocultar scrollbar pero mantener funcionalidad */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+/* Ionic overrides */
+ion-content {
+  --background: var(--app-bg);
+}
+
+ion-card {
+  --background: var(--app-card);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+}
+
+ion-button {
+  --border-radius: 12px;
+  --box-shadow: none;
+}

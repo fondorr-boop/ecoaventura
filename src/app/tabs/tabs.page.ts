@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AuthService, AppUser } from '../services/auth.service';
 
 @Component({
   selector: 'app-tabs',
@@ -7,6 +9,8 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class TabsPage {
+  private auth = inject(AuthService);
+  currentUser$: Observable<AppUser | null> = this.auth.currentUser$;
 
   constructor() {}
 

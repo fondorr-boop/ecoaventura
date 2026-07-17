@@ -1,17 +1,333 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 1
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <!-- NOTICIAS SUBVIEW -->
+  <div *ngIf="showNews" class="min-h-screen bg-app-bg pb-8 transition-colors duration-300">
+    <!-- Header with Back Button -->
+    <div class="px-6 pt-12 pb-4 flex items-center gap-4 border-b border-app-border mb-4">
+      <button
+        (click)="toggleNewsView(false)"
+        class="w-10 h-10 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-text active:scale-95 transition-all shadow-sm"
+      >
+        <ion-icon name="arrow-back" class="text-xl"></ion-icon>
+      </button>
+      <div>
+        <h1 class="font-display text-xl font-bold text-app-text">Noticias Ecológicas</h1>
+        <p class="text-app-muted text-xs">Información de conservación y medio ambiente</p>
+      </div>
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <!-- Loading state -->
+    <div *ngIf="loadingNews" class="flex flex-col items-center justify-center py-12">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p class="text-app-muted text-sm mt-3 font-semibold">Cargando noticias...</p>
+    </div>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+    <!-- Error state -->
+    <div *ngIf="errorNews" class="px-6 py-6 text-center">
+      <p class="text-red-400 font-semibold mb-3">Error al cargar las noticias.</p>
+      <button (click)="cargarNoticias()" class="bg-primary text-dark-bg px-4 py-2 rounded-xl text-sm font-bold shadow-md">
+        Reintentar
+      </button>
+    </div>
+
+    <!-- News Controls -->
+    <div *ngIf="!loadingNews && !errorNews" class="px-6 space-y-4">
+      <div *ngIf="isAdmin" class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-lg font-bold text-app-text">Noticias</h2>
+        <button (click)="newArticle()" class="btn-primary px-4 py-2 text-sm font-semibold">
+          + Agregar noticia
+        </button>
+      </div>
+
+      <div *ngIf="editingNews" class="card-base p-4 shadow-sm border border-app-border mb-4">
+        <h3 class="font-semibold text-app-text mb-3">{{ selectedNews ? 'Editar noticia' : 'Nueva noticia' }}</h3>
+        <ion-item>
+          <ion-label position="floating">Título</ion-label>
+          <ion-input [(ngModel)]="newsTitle"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="floating">Resumen</ion-label>
+          <ion-textarea rows="4" [(ngModel)]="newsSummary"></ion-textarea>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label position="stacked">Imagen</ion-label>
+          <input type="file" accept="image/*" (change)="onNewsImageChange($event)" />
+        </ion-item>
+        <div *ngIf="newsImage" class="mt-3 overflow-hidden rounded-2xl border border-app-border bg-app-card">
+          <img [src]="newsImage" alt="Vista previa de la noticia" class="w-full h-72 object-cover" />
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button type="button" (click)="saveArticle()" class="btn-primary flex-1 py-3">Guardar</button>
+          <button type="button" (click)="cancelEdit()" class="btn-outline flex-1 py-3">Cancelar</button>
+        </div>
+      </div>
+
+      <div *ngFor="let noticia of noticias" class="card-base shadow-sm">
+        <span class="text-primary text-[10px] font-bold uppercase tracking-wider">{{ noticia.date }}</span>
+        <h3 class="font-display text-base font-bold text-app-text mt-1 mb-2 leading-snug">{{ noticia.title }}</h3>
+        <p class="text-app-muted text-xs leading-relaxed font-medium">{{ noticia.summary }}</p>
+        <div *ngIf="noticia.image" class="mt-3 overflow-hidden rounded-2xl border border-app-border bg-app-card">
+          <img [src]="noticia.image" [alt]="noticia.title" class="w-full h-72 object-cover" />
+        </div>
+        <div *ngIf="isAdmin && noticia.source === 'custom'" class="mt-3 flex gap-2">
+          <button type="button" (click)="editArticle(noticia)" class="btn-outline flex-1 py-2">Editar</button>
+          <button type="button" (click)="deleteArticle(noticia)" class="btn-danger flex-1 py-2">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU DASHBOARD -->
+  <div *ngIf="!showNews" class="min-h-screen bg-app-bg pb-8 transition-colors duration-300">
+    <!-- Header -->
+    <div class="px-6 pt-12 pb-6">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <p class="text-app-muted text-sm italic">¡Hola, {{ userName }}!</p>
+          <h1 class="font-display text-2xl font-bold text-app-text">
+            Explora Jarabacoa
+          </h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Theme Toggle Button -->
+          <button 
+            (click)="themeService.toggleTheme()"
+            class="w-10 h-10 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-text active:scale-95 transition-all shadow-sm"
+            title="Cambiar Tema"
+          >
+            <ion-icon [name]="themeService.theme === 'dark' ? 'sunny-outline' : 'moon-outline'" class="text-xl"></ion-icon>
+          </button>
+
+          <!-- Logout Button -->
+          <button 
+            (click)="logout()"
+            class="w-10 h-10 rounded-full bg-app-card border border-app-border flex items-center justify-center text-red-400 active:scale-95 transition-all shadow-sm"
+            title="Cerrar Sesión"
+          >
+            <ion-icon name="log-out-outline" class="text-xl"></ion-icon>
+          </button>
+
+          <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center font-bold text-dark-bg text-lg shadow-lg shadow-primary/20">
+            {{ userInitials }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured Card -->
+    <div class="px-6 mb-8">
+      <div
+        (click)="navigateToActivity(featuredActivity.id)"
+        class="relative rounded-2xl overflow-hidden h-52 cursor-pointer shadow-xl transition-transform active:scale-[0.99]"
+      >
+        <img
+          [src]="featuredActivity.image"
+          [alt]="featuredActivity.title"
+          class="w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+
+        <span *ngIf="featuredActivity.tag" class="absolute top-4 left-4 bg-primary text-dark-bg text-xs font-bold px-3 py-1 rounded-full">
+          {{ featuredActivity.tag }}
+        </span>
+
+        <div class="absolute bottom-4 left-4 right-4">
+          <h3 class="font-display text-xl font-bold text-white mb-1">
+            {{ featuredActivity.title }}
+          </h3>
+          <p class="text-primary text-sm font-medium">
+            Desde ${{ featuredActivity.price }} USD · Cupos disponibles
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popular Activities -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between px-6 mb-4">
+        <h2 class="font-display text-lg font-bold text-app-text">
+          Actividades Populares
+        </h2>
+        <button (click)="navigateTo('/excursion/rafting-camu')" class="text-primary text-sm font-medium flex items-center gap-1 bg-transparent border-0 outline-none p-0">
+          Ver todas
+          <ion-icon name="chevron-forward"></ion-icon>
+        </button>
+      </div>
+
+      <div class="flex gap-4 overflow-x-auto px-6 pb-4 scrollbar-hide">
+        <div
+          *ngFor="let activity of popularActivities"
+          (click)="navigateToActivity(activity.id)"
+          class="min-w-[240px] bg-app-card border border-app-border rounded-2xl overflow-hidden cursor-pointer active:scale-95 transition-all shadow-md hover:shadow-lg"
+        >
+          <div class="relative h-32">
+            <img
+              [src]="activity.image"
+              [alt]="activity.title"
+              class="w-full h-full object-cover"
+            />
+            <span *ngIf="activity.tag" class="absolute top-2 left-2 bg-primary text-dark-bg text-xs font-bold px-2 py-1 rounded-md">
+              {{ activity.tag }}
+            </span>
+          </div>
+          <div class="p-3">
+            <h3 class="font-semibold text-app-text text-sm mb-1 truncate">
+              {{ activity.title }}
+            </h3>
+            <div class="flex items-center gap-1 mb-2">
+              <ion-icon name="star" class="text-yellow-400 text-sm"></ion-icon>
+              <span class="text-xs text-app-text font-medium">
+                {{ activity.rating }}
+              </span>
+              <span class="text-xs text-app-muted">
+                ({{ activity.reviews }})
+              </span>
+            </div>
+            <p class="text-primary font-bold text-sm">
+              ${{ activity.price }} USD
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <div class="px-6">
+      <h2 class="font-display text-lg font-bold text-app-text mb-4">
+        Servicios
+      </h2>
+      <div class="space-y-3">
+        <!-- Reservar Excursión -->
+        <div
+          (click)="navigateTo('/excursion/rafting-camu')"
+          class="card-base flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+        >
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ion-icon name="map-outline" class="text-primary text-2xl"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-app-text text-sm">Reservar Excursión</h3>
+            <p class="text-app-muted text-xs truncate">Rafting, Buggies y Senderismo</p>
+          </div>
+          <ion-icon name="chevron-forward" class="text-app-muted text-lg"></ion-icon>
+        </div>
+
+        <!-- Catálogo de Villas -->
+        <div
+          (click)="navigateTo('/villas')"
+          class="card-base flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+        >
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ion-icon name="home-outline" class="text-primary text-2xl"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              <h3 class="font-semibold text-app-text text-sm">Catálogo de Villas</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-500/20 text-green-400">Nuevo</span>
+            </div>
+            <p class="text-app-muted text-xs truncate">Hospedajes premium de montaña</p>
+          </div>
+          <ion-icon name="chevron-forward" class="text-app-muted text-lg"></ion-icon>
+        </div>
+
+        <!-- Mapas Offline -->
+        <div
+          (click)="navigateTo('/tabs/tab3')"
+          class="card-base flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+        >
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ion-icon name="globe-outline" class="text-primary text-2xl"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-app-text text-sm">Mapas Offline</h3>
+            <p class="text-app-muted text-xs truncate">Rutas y GPS sin señal de internet</p>
+          </div>
+          <ion-icon name="chevron-forward" class="text-app-muted text-lg"></ion-icon>
+        </div>
+
+        <!-- Checklist de Equipaje -->
+        <div
+          (click)="navigateTo('/tabs/tab2')"
+          class="card-base flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+        >
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ion-icon name="list-outline" class="text-primary text-2xl"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-app-text text-sm">Checklist de Equipaje</h3>
+            <p class="text-app-muted text-xs truncate">Prepara tus maletas para el sendero</p>
+          </div>
+          <ion-icon name="chevron-forward" class="text-app-muted text-lg"></ion-icon>
+        </div>
+
+        <!-- Audioguías y Multimedia -->
+        <div
+          (click)="navigateTo('/tabs/tab4')"
+          class="card-base flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+        >
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ion-icon name="headset-outline" class="text-primary text-2xl"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-app-text text-sm">Audioguías y Avistamientos</h3>
+            <p class="text-app-muted text-xs truncate">Sonidos y fotos de campo</p>
+          </div>
+          <ion-icon name="chevron-forward" class="text-app-muted text-lg"></ion-icon>
+        </div>
+
+        <!-- Noticias Ecológicas -->
+        <div
+          (click)="toggleNewsView(true)"
+          class="card-base flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+        >
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ion-icon name="leaf-outline" class="text-primary text-2xl"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-app-text text-sm">Noticias Ecológicas</h3>
+            <p class="text-app-muted text-xs truncate">Últimas novedades del medio ambiente</p>
+          </div>
+          <ion-icon name="chevron-forward" class="text-app-muted text-lg"></ion-icon>
+        </div>
+
+        <!-- Perfil Hiker -->
+        <div
+          (click)="navigateTo('/tabs/tab5')"
+          class="card-base flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-all shadow-sm hover:shadow-md"
+        >
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ion-icon name="person-outline" class="text-primary text-2xl"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-app-text text-sm">Perfil Hiker</h3>
+            <p class="text-app-muted text-xs truncate">Ajustes y compartición NFC/BLE</p>
+          </div>
+          <ion-icon name="chevron-forward" class="text-app-muted text-lg"></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Footer -->
+    <div class="mx-6 mt-8 card-base">
+      <div class="grid grid-cols-3 divide-x divide-app-border">
+        <div class="text-center px-2">
+          <p class="font-display text-xl font-bold text-app-text">2,400+</p>
+          <p class="text-app-muted text-xs mt-1">Aventureros</p>
+        </div>
+        <div class="text-center px-2">
+          <p class="font-display text-xl font-bold text-white bg-primary px-2 py-1 rounded-lg inline-block">12</p>
+          <p class="text-app-muted text-xs mt-1">Actividades</p>
+        </div>
+        <div class="text-center px-2">
+          <div class="flex items-center justify-center gap-1">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+              <polyline points="16 7 22 7 22 13"/>
+            </svg>
+            <p class="font-display text-xl font-bold text-app-text">4.9</p>
+          </div>
+          <p class="text-app-muted text-xs mt-1">Calificación</p>
+        </div>
+      </div>
+    </div>
+  </div>
 </ion-content>

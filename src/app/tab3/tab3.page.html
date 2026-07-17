@@ -1,17 +1,41 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 3
-    </ion-title>
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="px-4 bg-app-bg text-app-text">
+    <div class="flex items-center justify-between py-2">
+      <div>
+        <h1 class="font-display text-xl font-bold text-app-text">Mapa de Senderos</h1>
+        <p class="text-app-muted text-xs font-semibold">Rutas y ubicación GPS offline</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span
+          [class]="networkStatus?.connected ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'"
+          class="text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm"
+        >
+          {{ networkStatus?.connected ? 'Online' : 'Offline' }}
+        </span>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 3</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <div id="mapId" style="width: 100%; height: 100%; z-index: 1;"></div>
 
-  <app-explore-container name="Tab 3 page"></app-explore-container>
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" style="margin-bottom: 16px; margin-right: 16px; z-index: 10;">
+    <div class="flex flex-col gap-3">
+      <button
+        (click)="centerLocation()"
+        class="w-14 h-14 rounded-full bg-primary text-dark-bg flex items-center justify-center shadow-lg shadow-primary/20 active:scale-95 transition-transform border-0 outline-none"
+        title="Centrar Ubicación"
+      >
+        <ion-icon name="locate" class="text-2xl"></ion-icon>
+      </button>
+      <button
+        (click)="shareLocation()"
+        class="w-14 h-14 rounded-full bg-app-card text-app-text flex items-center justify-center shadow-lg shadow-app-border/20 active:scale-95 transition-transform border border-app-border outline-none"
+        title="Compartir ubicación"
+      >
+        <ion-icon name="share-social-outline" class="text-2xl"></ion-icon>
+      </button>
+    </div>
+  </ion-fab>
 </ion-content>

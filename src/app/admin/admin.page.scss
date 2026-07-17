@@ -1,0 +1,15 @@
+:host {
+  ion-content {
+    --background: var(--app-bg);
+  }
+}
+
+.btn-outline {
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: white;
+}

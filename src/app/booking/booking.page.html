@@ -1,0 +1,125 @@
+<ion-content>
+  <div class="min-h-screen bg-app-bg pb-40 transition-colors duration-300">
+    <!-- Header -->
+    <div class="px-6 pt-12 pb-4">
+      <div class="flex items-center gap-4">
+        <button
+          (click)="goBack()"
+          class="w-10 h-10 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-text shadow-sm active:scale-95 transition-all border-0 outline-none"
+        >
+          <ion-icon name="arrow-back" class="text-xl"></ion-icon>
+        </button>
+        <h1 class="font-display text-xl font-bold text-app-text">
+          Completar Reserva
+        </h1>
+      </div>
+    </div>
+
+    <div class="px-6 space-y-6" *ngIf="bookingData">
+      <!-- Actividad/Villa Seleccionada -->
+      <div class="card-base shadow-sm">
+        <h2 class="font-bold text-app-text mb-1">{{ bookingData.name }}</h2>
+        <p class="text-app-muted text-xs font-bold uppercase tracking-wider">
+          {{ bookingData.type === 'villa' ? 'Hospedaje Seleccionado' : 'Actividad Seleccionada' }}
+        </p>
+      </div>
+
+      <!-- Selector de Fecha -->
+      <div>
+        <h2 class="font-display text-lg font-bold text-app-text mb-3">
+          Selecciona una Fecha
+        </h2>
+        <div class="card-base shadow-sm p-4 border border-app-border rounded-2xl">
+          <div class="mb-4">
+            <label class="text-app-text text-sm font-medium block mb-2">Fecha</label>
+            <ion-datetime
+              class="w-full booking-datetime"
+              style="color: #0f172a; --ion-color-step-300: rgba(15, 23, 42, 0.8); --ion-text-color-step-700: rgba(15, 23, 42, 0.95); --ion-color-step-200: rgba(15, 23, 42, 0.55); --ion-background-color-step-100: #ffffff; --ion-background-color-step-200: #f8fafc; --background: #ffffff;"
+              display-format="DD MMM YYYY"
+              presentation="date"
+              [(ngModel)]="selectedDate"
+              [min]="minDate"
+              [max]="maxDate"
+              placeholder="Selecciona una fecha"
+            ></ion-datetime>
+          </div>
+          <div *ngIf="selectedDate" class="text-app-text text-sm font-medium">
+            Fecha seleccionada: {{ formatDate(selectedDate) }}
+          </div>
+          <div *ngIf="!selectedDate" class="text-app-muted text-sm">
+            Elige una fecha dentro de los próximos 30 días.
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector de Personas -->
+      <div>
+        <h2 class="font-display text-lg font-bold text-app-text mb-3">
+          Número de Personas
+        </h2>
+        <div class="card-base shadow-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <ion-icon name="people-outline" class="text-primary text-xl"></ion-icon>
+              <span class="text-app-text font-bold">Personas</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <button
+                (click)="decreaseGuests()"
+                class="w-10 h-10 rounded-full bg-app-border flex items-center justify-center text-app-text active:scale-95 transition-transform shadow-sm border-0 outline-none"
+              >
+                <ion-icon name="remove"></ion-icon>
+              </button>
+              <span class="font-display text-2xl font-bold text-app-text w-8 text-center">
+                {{ guests }}
+              </span>
+              <button
+                (click)="increaseGuests()"
+                class="w-10 h-10 rounded-full bg-app-border flex items-center justify-center text-app-text active:scale-95 transition-transform shadow-sm border-0 outline-none"
+              >
+                <ion-icon name="add"></ion-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen -->
+      <div class="card-base shadow-md">
+        <h3 class="font-bold text-app-text mb-4 uppercase text-xs tracking-widest">Resumen de Reserva</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <span class="text-app-muted font-medium">Precio unitario</span>
+            <span class="text-app-text font-bold">${{ bookingData.price }} USD</span>
+          </div>
+          <div class="flex justify-between" *ngIf="bookingData.type === 'excursion'">
+            <span class="text-app-muted font-medium">Personas</span>
+            <span class="text-app-text font-bold">{{ guests }}</span>
+          </div>
+          <div class="flex justify-between" *ngIf="bookingData.type === 'villa'">
+            <span class="text-app-muted font-medium">Noches</span>
+            <span class="text-app-text font-bold">{{ bookingData.quantity }}</span>
+          </div>
+          <div class="border-t border-app-border pt-4 flex justify-between items-center">
+            <span class="font-bold text-app-text">Total</span>
+            <span class="font-display text-2xl font-bold text-primary">
+              ${{ total }} USD
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="fixed bottom-0 left-0 right-0 bg-app-bg border-t border-app-border p-4 transition-colors duration-300 shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)] z-10">
+      <button
+        (click)="confirmBooking()"
+        [disabled]="!selectedDate"
+        [class]="!selectedDate ? 'opacity-50 grayscale cursor-not-allowed shadow-none' : ''"
+        class="btn-primary w-full shadow-lg shadow-primary/20 border-0 outline-none"
+      >
+        Confirmar Reserva
+      </button>
+    </div>
+  </div>
+</ion-content>

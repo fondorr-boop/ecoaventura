@@ -1,0 +1,108 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="px-4 bg-app-bg text-app-text">
+    <div class="flex items-center justify-between py-2">
+      <div>
+        <h1 class="font-display text-xl font-bold text-app-text">Perfil Hiker</h1>
+        <p class="text-app-muted text-xs font-semibold">Configuración de excursionista y funciones ecosociales</p>
+      </div>
+      <div *ngIf="isAdmin" class="rounded-full bg-green-500/10 text-green-500 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]">
+        Admin activo
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="px-6 py-4 space-y-6">
+    <!-- Profile Card -->
+    <div class="card-base shadow-md space-y-4">
+      <div>
+        <span class="text-primary text-[10px] font-bold uppercase tracking-widest">Rango: {{ profile.level }} · {{ profile.role === 'admin' ? 'Administrador' : 'Usuario' }}</span>
+        <div class="relative group mt-1">
+          <ion-input
+            type="text"
+            [(ngModel)]="profile.nombre"
+            (ionChange)="saveProfile()"
+            placeholder="Tu nombre"
+            class="w-full bg-app-bg border border-app-border rounded-xl py-3 px-4 text-app-text placeholder:text-app-slate focus:outline-none focus:border-primary transition-all font-bold text-lg"
+          />
+        </div>
+      </div>
+      <p class="text-xs text-app-muted font-medium">Nivel actual de experiencia en senderos ecológicos.</p>
+    </div>
+
+    <!-- Configurations -->
+    <div>
+      <h2 class="font-display text-sm font-bold text-app-slate uppercase tracking-wider mb-2 ml-1">Configuraciones</h2>
+      <div class="card-base flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+            <ion-icon name="battery-dead" class="text-warning text-xl"></ion-icon>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-app-text">Ahorro de Batería en Ruta</p>
+            <p class="text-xs text-app-muted font-medium">Optimiza el uso de sensores</p>
+          </div>
+        </div>
+        <ion-toggle
+          [(ngModel)]="profile.batterySave"
+          (ionChange)="saveProfile()"
+          class="--background: var(--app-border); --background-checked: #2DD4BF"
+        ></ion-toggle>
+      </div>
+    </div>
+
+    <div *ngIf="isAdmin" class="card-base shadow-sm p-4">
+      <button type="button" (click)="goToAdmin()" class="btn-primary w-full py-3">
+        <ion-icon name="shield-checkmark" class="text-lg"></ion-icon>
+        <span class="font-bold">Abrir panel de administración</span>
+      </button>
+    </div>
+
+    <!-- Ecosocial Actions -->
+    <div>
+      <h2 class="font-display text-sm font-bold text-app-slate uppercase tracking-wider mb-2 ml-1">Ecosocial</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          (click)="scanBLE()"
+          class="btn-primary flex items-center justify-center gap-2 py-4 shadow-sm"
+        >
+          <ion-icon name="bluetooth" class="text-lg"></ion-icon>
+          <span class="text-sm font-bold">Buscar Hikers</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="shareNFC()"
+          class="btn-outline flex items-center justify-center gap-2 py-4 shadow-sm"
+        >
+          <ion-icon name="share-social-outline" class="text-lg"></ion-icon>
+          <span class="text-sm font-bold">Compartir NFC</span>
+        </button>
+      </div>
+      
+      <div class="text-center mt-3">
+        <small class="text-app-muted font-medium text-xs">{{ bleStatus }}</small>
+      </div>
+    </div>
+
+    <!-- History List -->
+    <div *ngIf="shareHistory.length > 0">
+      <h2 class="font-display text-sm font-bold text-app-slate uppercase tracking-wider mb-2 ml-1">Historial Ecosocial</h2>
+      <div class="space-y-3">
+        <div
+          *ngFor="let h of shareHistory"
+          class="card-base flex items-start gap-3 p-3.5 shadow-sm border border-app-border bg-app-card"
+        >
+          <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <ion-icon name="time-outline" class="text-primary text-base"></ion-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-app-text font-medium leading-relaxed">{{ h }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
